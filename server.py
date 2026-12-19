@@ -1305,7 +1305,12 @@ home_assistant = HomeAssistantConnector(store, google_maps)
 source_manager = RuntimeSourceManager(store, google_maps, home_assistant)
 
 api_keys = _load_api_keys()
-auth = None if _auth_is_disabled() else StaticApiKeyVerifier(api_keys, base_url=_runtime_env("BASE_URL"))
+if _runtime_env("MCP_AUTH_MODE") == "google-oauth":
+    from mcp_oauth import build_google_mcp_auth
+
+    auth = build_google_mcp_auth("personal-context-mcp")
+else:
+    auth = None if _auth_is_disabled() else StaticApiKeyVerifier(api_keys, base_url=_runtime_env("BASE_URL"))
 
 @lifespan
 async def runtime_lifespan(_server):
